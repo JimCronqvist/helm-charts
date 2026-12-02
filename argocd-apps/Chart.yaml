@@ -13,7 +13,7 @@ version: 0.1.0
 dependencies:
   - name: argocd-apps
     alias: argocdApps
-    version: 2.0.2
+    version: 2.0.10
     repository: https://argoproj.github.io/argo-helm
   - name: secrets
     repository: file://../secrets
