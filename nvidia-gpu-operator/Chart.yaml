@@ -10,6 +10,6 @@ version: 0.1.0
 dependencies:
   - name: gpu-operator
     alias: nvidia-gpu-operator
-    version: v26.7.1
+    version: v26.7.3
     repository: oci://nvcr.io/nvidia/cloud-native-charts
     condition: nvidia-gpu-operator.enabled
