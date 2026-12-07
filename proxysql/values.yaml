@@ -1,0 +1,47 @@
+proxysql:
+  # https://github.com/ProxySQL/proxysql-on-k8s/blob/main/charts/proxysql/values.yaml
+
+  service:
+    type: ClusterIP
+    annotations: {}
+      # tailscale.com/expose: "true"
+    # Expose the admin port on the same Service. For production, prefer a separate internal Service + NetworkPolicy.
+    exposeAdmin: true
+
+  protocols:
+    mysql:
+      enabled: true
+      port: 6033
+      serverVersion: "8.0.40"
+    pgsql:
+      enabled: false
+      port: 6133
+
+  # ProxySQL credentials.
+  auth:
+    adminPassword: ""
+    radminPassword: ""
+    monitorPassword: ""
+
+  # Backend definitions rendered into proxysql.cnf.
+  backends:
+    mysql: []
+    # - { host: mysql-primary, port: 3306, hostgroup: 0, maxConnections: 5000, comment: "" }
+    # - { host: mysql-replica, port: 3306, hostgroup: 1, maxConnections: 5000 }
+    pgsql: []
+    # - { host: postgres-rw, port: 5432, hostgroup: 0, maxConnections: 1000 }
+    # - { host: postgres-ro, port: 5432, hostgroup: 1, maxConnections: 1000 }
+
+  # Application users. Passwords inline for Phase 1; Secret-ref support tracked for a later phase.
+  users:
+    mysql: []
+    # - { username: app, password: hunter2, defaultHostgroup: 0, maxConnections: 1000 }
+    pgsql: []
+    # - { username: app, password: hunter2, defaultHostgroup: 0 }
+
+  # Query rules.
+  queryRules:
+    mysql: []
+    # - { ruleId: 1, active: true, matchPattern: '^SELECT .* FOR UPDATE$', destinationHostgroup: 0, apply: 1 }
+    # - { ruleId: 2, active: true, matchPattern: '^SELECT',                destinationHostgroup: 1, apply: 1 }
+    pgsql: []
