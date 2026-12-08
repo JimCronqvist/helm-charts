@@ -8,11 +8,14 @@ proxysql:
     # Expose the admin port on the same Service. For production, prefer a separate internal Service + NetworkPolicy.
     exposeAdmin: true
 
+  metrics:
+    enabled: true
+    port: 6070 # Opens the rest API on this port.
+
   # ProxySQL admin variables
   adminVariables:
     web_enabled: true
     web_port: 6080
-    restapi_enabled: true # Also used for metrics
 
   # MySQL variables
   mysqlVariables:
