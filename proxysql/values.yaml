@@ -8,9 +8,16 @@ proxysql:
     # Expose the admin port on the same Service. For production, prefer a separate internal Service + NetworkPolicy.
     exposeAdmin: true
 
-  # Disable the monitor protocol if you don't want ProxySQL to monitor the backends.
+  # ProxySQL admin variables
+  adminVariables:
+    web_enabled: true
+    web_port: 6080
+    restapi_enabled: true # Also used for metrics
+
+  # MySQL variables
   mysqlVariables:
-    monitor_enabled: false
+    max_connections: 500
+    monitor_enabled: false # Disable the monitor protocol if you don't want ProxySQL to monitor the backends.
     have_ssl: true # Enables frontend TLS support
     default_authentication_plugin: "caching_sha2_password"
     passthrough_auth_enabled: true # Enables pass-through authentication
@@ -18,6 +25,10 @@ proxysql:
     passthrough_auth_unknown_users: false # Rejects users not registered in ProxySQL
     passthrough_auth_require_tls: true # Requires passthrough ProxySQL using TLS. Unencrypted authentication attempts are rejected.
     passthrough_auth_cache_ttl_s: 60
+
+  # PostgreSQL variables
+  pgsqlVariables:
+    max_connections: 500
 
   protocols:
     mysql:
@@ -30,7 +41,7 @@ proxysql:
   # ProxySQL credentials.
   auth:
     adminPassword: "" # Admin password for the ProxySQL admin interface. Set to a strong password. If empty, a random password is generated and printed in the logs.
-    radminPassword: "" # ProxySQL's remote administrative account for cluster synchronization.
+    radminPassword: "" # ProxySQL's remote administrative account (when not on localhost). Set to a strong password. If empty, a random password is generated and printed in the logs.
     monitorPassword: "" # Disabled by default, leave empty if 'monitor_enabled: false'.
 
   # Backend definitions rendered into proxysql.cnf.
