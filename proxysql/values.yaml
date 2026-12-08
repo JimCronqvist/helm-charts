@@ -14,7 +14,7 @@ proxysql:
 
   # ProxySQL admin variables
   adminVariables:
-    web_enabled: true
+    web_enabled: false
     web_port: 6080
 
   # MySQL variables
