@@ -8,36 +8,51 @@ proxysql:
     # Expose the admin port on the same Service. For production, prefer a separate internal Service + NetworkPolicy.
     exposeAdmin: true
 
+  # Disable the monitor protocol if you don't want ProxySQL to monitor the backends.
+  mysqlVariables:
+    monitor_enabled: false
+    have_ssl: true # Enables frontend TLS support
+    default_authentication_plugin: "caching_sha2_password"
+    passthrough_auth_enabled: true # Enables pass-through authentication
+    passthrough_auth_empty_password: true # Delegates authentication for registered users with empty configured passwords to MySQL backends
+    passthrough_auth_unknown_users: false # Rejects users not registered in ProxySQL
+    passthrough_auth_require_tls: true # Requires passthrough ProxySQL using TLS. Unencrypted authentication attempts are rejected.
+    passthrough_auth_cache_ttl_s: 60
+
   protocols:
     mysql:
       enabled: true
-      port: 6033
-      serverVersion: "8.0.40"
+      port: 3306
     pgsql:
       enabled: false
-      port: 6133
+      port: 5432
 
   # ProxySQL credentials.
   auth:
-    adminPassword: ""
-    radminPassword: ""
-    monitorPassword: ""
+    adminPassword: "" # Admin password for the ProxySQL admin interface. Set to a strong password. If empty, a random password is generated and printed in the logs.
+    radminPassword: "" # ProxySQL's remote administrative account for cluster synchronization.
+    monitorPassword: "" # Disabled by default, leave empty if 'monitor_enabled: false'.
 
   # Backend definitions rendered into proxysql.cnf.
   backends:
     mysql: []
-    # - { host: mysql-primary, port: 3306, hostgroup: 0, maxConnections: 5000, comment: "" }
-    # - { host: mysql-replica, port: 3306, hostgroup: 1, maxConnections: 5000 }
-    pgsql: []
-    # - { host: postgres-rw, port: 5432, hostgroup: 0, maxConnections: 1000 }
-    # - { host: postgres-ro, port: 5432, hostgroup: 1, maxConnections: 1000 }
+      #- host: "mysql-primary"
+      #  port: 3306
+      #  hostgroup: 0
+      #  maxConnections: 1000
 
-  # Application users. Passwords inline for Phase 1; Secret-ref support tracked for a later phase.
+    pgsql: []
+      #- host: "postgres-ro"
+      #  port: 5432
+      #  hostgroup: 0
+      #  maxConnections: 1000
+
+  # Application users. Leave password empty to use passthrough authentication.
   users:
     mysql: []
-    # - { username: app, password: hunter2, defaultHostgroup: 0, maxConnections: 1000 }
+    # - { username: app, password: "", defaultHostgroup: 0, maxConnections: 10 }
     pgsql: []
-    # - { username: app, password: hunter2, defaultHostgroup: 0 }
+    # - { username: app, password: "", defaultHostgroup: 0, maxConnections: 10 }
 
   # Query rules.
   queryRules:
