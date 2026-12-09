@@ -62,6 +62,7 @@ proxysql:
       #  maxConnections: 1000
 
   # Application users. Leave password empty to use passthrough authentication.
+  # Note: For passthrough authentication, the passwords can't start with a * character, as ProxySQL uses that to indicate a hashed password.
   users:
     mysql: []
     # - { username: app, password: "", defaultHostgroup: 0, maxConnections: 10 }
